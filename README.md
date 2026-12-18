@@ -1,8 +1,8 @@
 # Student Management
 
 A beginner-friendly MERN application built incrementally. This branch contains
-Stage 3: MongoDB integration and the create-student flow from the React form to
-the Express API. Student listing, search, update, and delete are later stages.
+Stage 4: create, list, and search students. Student update and delete are
+later stages.
 
 ## Requirements
 
@@ -34,5 +34,19 @@ npm run dev
 The server connects to MongoDB before listening on port 5000. Configure
 `MONGODB_URI` in the server environment before starting it. Check
 `http://localhost:5000/` for its JSON status response after the connection
-succeeds. Submit the student form in the client to create a record.
+succeeds. Submit the student form to create a record. The student list loads
+automatically, and the search field filters it by name.
+
+## Student API
+
+- `POST /api/students` creates a student.
+- `GET /api/students` returns all students.
+- `GET /api/students?name=Rahul` searches names, ignoring case.
+- `GET /api/students/:id` returns one student.
+
+The name search matches the supplied text literally, including punctuation.
+Invalid student IDs return HTTP 400; valid IDs that are not found return 404.
+
+Run the API route tests with `npm test` from the server folder. The tests use
+in-memory test data and do not require a MongoDB connection.
 
