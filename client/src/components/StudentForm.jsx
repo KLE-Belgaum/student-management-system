@@ -6,9 +6,16 @@ const emptyStudent = {
   course: "",
 };
 
-function StudentForm({ onSubmit }) {
-  const [student, setStudent] = useState(emptyStudent);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+function StudentForm({ initialStudent, isSubmitting, onCancel, onSubmit }) {
+  const [student, setStudent] = useState(() =>
+    initialStudent
+      ? {
+          name: initialStudent.name,
+          email: initialStudent.email,
+          course: initialStudent.course,
+        }
+      : emptyStudent,
+  );
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -20,15 +27,9 @@ function StudentForm({ onSubmit }) {
 
   async function handleSubmit(event) {
     event.preventDefault();
-    setIsSubmitting(true);
-
-    try {
-      const wasCreated = await onSubmit(student);
-      if (wasCreated) {
-        setStudent(emptyStudent);
-      }
-    } finally {
-      setIsSubmitting(false);
+    const wasSaved = await onSubmit(student);
+    if (wasSaved) {
+      setStudent(emptyStudent);
     }
   }
 
@@ -42,6 +43,7 @@ function StudentForm({ onSubmit }) {
         value={student.name}
         onChange={handleChange}
         autoComplete="name"
+        disabled={isSubmitting}
         required
       />
 
@@ -53,6 +55,7 @@ function StudentForm({ onSubmit }) {
         value={student.email}
         onChange={handleChange}
         autoComplete="email"
+        disabled={isSubmitting}
         required
       />
 
@@ -63,12 +66,18 @@ function StudentForm({ onSubmit }) {
         type="text"
         value={student.course}
         onChange={handleChange}
+        disabled={isSubmitting}
         required
       />
 
       <button type="submit" disabled={isSubmitting}>
-        {isSubmitting ? "Saving..." : "Add student"}
+        {isSubmitting ? "Saving..." : initialStudent ? "Save changes" : "Add student"}
       </button>
+      {initialStudent && (
+        <button className="cancel-button" type="button" onClick={onCancel} disabled={isSubmitting}>
+          Cancel edit
+        </button>
+      )}
     </form>
   );
 }

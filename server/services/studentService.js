@@ -15,3 +15,12 @@ export async function getStudentRecords(name) {
 export async function getStudentRecordById(id) {
   return Student.findById(id);
 }
+
+export async function updateStudentRecord(id, studentData) {
+  const { name, email, course } = studentData;
+  return Student.findByIdAndUpdate(
+    id,
+    { name, email, course },
+    { new: true, runValidators: true },
+  );
+}
