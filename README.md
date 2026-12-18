@@ -1,8 +1,8 @@
 # Student Management
 
 A beginner-friendly MERN application built incrementally. This branch contains
-Stage 2: the Vite React client and Express server, MongoDB connection, and
-student model. Student CRUD functionality has not been added yet.
+Stage 3: MongoDB integration and the create-student flow from the React form to
+the Express API. Student listing, search, update, and delete are later stages.
 
 ## Requirements
 
@@ -14,6 +14,7 @@ student model. Student CRUD functionality has not been added yet.
 ```powershell
 cd client
 npm install
+$env:VITE_API_URL = "http://localhost:5000/api"
 npm run dev
 ```
 
@@ -33,5 +34,5 @@ npm run dev
 The server connects to MongoDB before listening on port 5000. Configure
 `MONGODB_URI` in the server environment before starting it. Check
 `http://localhost:5000/` for its JSON status response after the connection
-succeeds.
+succeeds. Submit the student form in the client to create a record.
 
