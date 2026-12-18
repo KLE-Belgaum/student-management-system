@@ -12,6 +12,7 @@ const students = [
 const originalFind = Student.find;
 const originalFindById = Student.findById;
 const originalFindByIdAndUpdate = Student.findByIdAndUpdate;
+const originalFindByIdAndDelete = Student.findByIdAndDelete;
 let lastUpdate;
 
 Student.find = async (filter) =>
@@ -21,6 +22,10 @@ Student.findByIdAndUpdate = async (id, fields, options) => {
   lastUpdate = { id, fields, options };
   const student = students.find((current) => current._id === id);
   return student ? Object.assign(student, fields) : null;
+};
+Student.findByIdAndDelete = async (id) => {
+  const index = students.findIndex((student) => student._id === id);
+  return index === -1 ? null : students.splice(index, 1)[0];
 };
 
 const app = express();
@@ -34,6 +39,7 @@ after(async () => {
   Student.find = originalFind;
   Student.findById = originalFindById;
   Student.findByIdAndUpdate = originalFindByIdAndUpdate;
+  Student.findByIdAndDelete = originalFindByIdAndDelete;
   await new Promise((resolve, reject) => {
     server.close((error) => (error ? reject(error) : resolve()));
   });
@@ -117,4 +123,37 @@ test("rejects invalid updates and reports missing students", async () => {
   assert.equal((await update(students[0]._id, { name: "Rahul" })).status, 400);
   assert.equal((await update(students[0]._id, { ...fields, course: 42 })).status, 400);
   assert.equal((await update("507f1f77bcf86cd799439099", fields)).status, 404);
+});
+
+test("deletes a student and removes it from subsequent listings", async () => {
+  const id = students[0]._id;
+  let response = await fetch(`${baseUrl}/${id}`, { method: "DELETE" });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { message: "Student deleted successfully." });
+
+  response = await fetch(baseUrl);
+  assert.equal((await response.json()).some((student) => student._id === id), false);
+
+  response = await fetch(`${baseUrl}/${id}`, { method: "DELETE" });
+  assert.equal(response.status, 404);
+});
+
+test("handles invalid IDs and database failures when deleting", async (t) => {
+  let response = await fetch(`${baseUrl}/invalid`, { method: "DELETE" });
+  assert.equal(response.status, 400);
+
+  const deleteStub = Student.findByIdAndDelete;
+  const loggedError = t.mock.method(console, "error", () => {});
+  Student.findByIdAndDelete = async () => {
+    throw new Error("Database unavailable");
+  };
+
+  try {
+    response = await fetch(`${baseUrl}/${students[0]._id}`, { method: "DELETE" });
+    assert.equal(response.status, 500);
+    assert.deepEqual(await response.json(), { message: "Unable to delete student." });
+    assert.equal(loggedError.mock.calls.length, 1);
+  } finally {
+    Student.findByIdAndDelete = deleteStub;
+  }
 });

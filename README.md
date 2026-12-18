@@ -1,8 +1,7 @@
 # Student Management
 
 A beginner-friendly MERN application built incrementally. This branch contains
-Stage 5: create, list, search, and update students. Student deletion is a
-later stage.
+Stage 6: create, list, search, update, and delete students.
 
 ## Requirements
 
@@ -36,7 +35,7 @@ The server connects to MongoDB before listening on port 5000. Configure
 `http://localhost:5000/` for its JSON status response after the connection
 succeeds. Submit the student form to create a record. The student list loads
 automatically, and the search field filters it by name. Select Edit to update a
-student using the same form.
+student using the same form, or Delete and confirm to remove a student.
 
 ## Student API
 
@@ -45,6 +44,7 @@ student using the same form.
 - `GET /api/students?name=Rahul` searches names, ignoring case.
 - `GET /api/students/:id` returns one student.
 - `PUT /api/students/:id` updates a student using name, email, and course.
+- `DELETE /api/students/:id` deletes a student.
 
 The name search matches the supplied text literally, including punctuation.
 Invalid student IDs return HTTP 400; valid IDs that are not found return 404.
