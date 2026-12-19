@@ -1,15 +1,20 @@
 import "dotenv/config";
+import cors from "cors";
 import express from "express";
 import { connectDB } from "./config/db.js";
+import studentRoutes from "./routes/studentRoutes.js";
 
 const app = express();
 const port = process.env.PORT || 5000;
 
+app.use(cors());
 app.use(express.json());
 
 app.get("/", (request, response) => {
   response.json({ message: "Student Management API is running." });
 });
+
+app.use("/api/students", studentRoutes);
 
 async function startServer() {
   try {

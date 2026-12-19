@@ -1,3 +1,5 @@
+import React from "react";
+
 export const appName = "Student Management";
 
 function Header({ title }) {
