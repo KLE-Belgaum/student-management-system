@@ -135,6 +135,12 @@ h2 {
   opacity: 0.7;
 }
 
+.student-form .cancel-button {
+  margin-top: 0;
+  background: #e8edff;
+  color: #3448ad;
+}
+
 .feedback {
   max-width: 520px;
   margin: 24px 0 -12px;

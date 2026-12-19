@@ -11,12 +11,14 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [listError, setListError] = useState("");
   const [reloadCount, setReloadCount] = useState(0);
-  const pendingCreations = useRef(null);
+  const [editingStudent, setEditingStudent] = useState(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const pendingChanges = useRef(null);
 
   useEffect(() => {
     const controller = new AbortController();
-    const createdDuringLoad = [];
-    pendingCreations.current = createdDuringLoad;
+    const savedDuringLoad = [];
+    pendingChanges.current = savedDuringLoad;
 
     async function loadStudents() {
       setLoading(true);
@@ -43,8 +45,10 @@ function App() {
 
         if (!controller.signal.aborted) {
           setStudents([
-            ...loadedStudents,
-            ...createdDuringLoad.filter(
+            ...loadedStudents.map(
+              (student) => savedDuringLoad.find((saved) => saved._id === student._id) || student,
+            ),
+            ...savedDuringLoad.filter(
               (student) => !loadedStudents.find((loaded) => loaded._id === student._id),
             ),
           ]);
@@ -56,8 +60,8 @@ function App() {
           setListError(`Unable to load students: ${message}`);
         }
       } finally {
-        if (pendingCreations.current === createdDuringLoad) {
-          pendingCreations.current = null;
+        if (pendingChanges.current === savedDuringLoad) {
+          pendingChanges.current = null;
         }
         if (!controller.signal.aborted) {
           setLoading(false);
@@ -69,7 +73,7 @@ function App() {
     return () => controller.abort();
   }, [reloadCount]);
 
-  async function handleCreateStudent(student) {
+  async function handleSaveStudent(student) {
     setFeedback(null);
 
     if (!apiUrl) {
@@ -80,44 +84,68 @@ function App() {
       return false;
     }
 
+    setIsSaving(true);
+    const action = editingStudent ? "update" : "add";
+
     try {
-      const response = await fetch(`${apiUrl.replace(/\/+$/, "")}/students`, {
-        method: "POST",
+      const studentPath = editingStudent ? `/${editingStudent._id}` : "";
+      const response = await fetch(`${apiUrl.replace(/\/+$/, "")}/students${studentPath}`, {
+        method: editingStudent ? "PUT" : "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify(student),
       });
-      const createdStudent = await response.json();
+      const savedStudent = await response.json();
 
       if (!response.ok) {
         throw new Error(
-          createdStudent.message || `Request failed with status ${response.status}.`,
+          savedStudent.message || `Request failed with status ${response.status}.`,
         );
       }
 
-      if (pendingCreations.current) {
-        pendingCreations.current.push(createdStudent);
+      if (pendingChanges.current) {
+        const index = pendingChanges.current.findIndex((saved) => saved._id === savedStudent._id);
+        if (index === -1) {
+          pendingChanges.current.push(savedStudent);
+        } else {
+          pendingChanges.current[index] = savedStudent;
+        }
       }
       setStudents((currentStudents) =>
-        currentStudents.find((current) => current._id === createdStudent._id)
-          ? currentStudents
-          : [...currentStudents, createdStudent],
+        currentStudents.find((current) => current._id === savedStudent._id)
+          ? currentStudents.map((current) =>
+              current._id === savedStudent._id ? savedStudent : current,
+            )
+          : [...currentStudents, savedStudent],
       );
       setFeedback({
         type: "success",
-        message: `${createdStudent.name} was added successfully.`,
+        message: `${savedStudent.name} was ${editingStudent ? "updated" : "added"} successfully.`,
       });
+      setEditingStudent(null);
       return true;
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "An unexpected error occurred.";
       setFeedback({
         type: "error",
-        message: `Unable to add student: ${message}`,
+        message: `Unable to ${action} student: ${message}`,
       });
       return false;
+    } finally {
+      setIsSaving(false);
     }
+  }
+
+  function handleEditStudent(student) {
+    setFeedback(null);
+    setEditingStudent(student);
+  }
+
+  function handleCancelEdit() {
+    setFeedback(null);
+    setEditingStudent(null);
   }
 
   const visibleStudents = students.filter((student) =>
@@ -129,7 +157,7 @@ function App() {
       <Header title={appName} />
       <main className="main-content">
         <p className="eyebrow">Student management</p>
-        <h2>Add a student</h2>
+        <h2>{editingStudent ? "Edit student" : "Add a student"}</h2>
         <p className="description">
           Enter a student&apos;s details to save them to the database.
         </p>
@@ -141,7 +169,13 @@ function App() {
             {feedback.message}
           </p>
         )}
-        <StudentForm onSubmit={handleCreateStudent} />
+        <StudentForm
+          key={editingStudent ? editingStudent._id : "new"}
+          initialStudent={editingStudent}
+          isSubmitting={isSaving}
+          onCancel={handleCancelEdit}
+          onSubmit={handleSaveStudent}
+        />
 
         <section className="student-list" aria-labelledby="student-list-heading">
           <h2 id="student-list-heading">Students</h2>
@@ -173,6 +207,7 @@ function App() {
                       <th scope="col">Name</th>
                       <th scope="col">Email</th>
                       <th scope="col">Course</th>
+                      <th scope="col">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -181,6 +216,16 @@ function App() {
                         <td>{student.name}</td>
                         <td>{student.email}</td>
                         <td>{student.course}</td>
+                        <td>
+                          <button
+                            type="button"
+                            onClick={() => handleEditStudent(student)}
+                            disabled={isSaving}
+                            aria-label={`Edit ${student.name}`}
+                          >
+                            Edit
+                          </button>
+                        </td>
                       </tr>
                     ))}
                   </tbody>

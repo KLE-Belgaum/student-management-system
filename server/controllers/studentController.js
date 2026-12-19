@@ -3,6 +3,7 @@ import {
   createStudentRecord,
   getStudentRecordById,
   getStudentRecords,
+  updateStudentRecord,
 } from "../services/studentService.js";
 
 export async function createStudent(request, response) {
@@ -63,5 +64,44 @@ export async function getStudentById(request, response) {
   } catch (error) {
     console.error("Student retrieval failed:", error);
     return response.status(500).json({ message: "Unable to retrieve student." });
+  }
+}
+
+export async function updateStudent(request, response) {
+  const { id } = request.params;
+  const studentData = request.body;
+
+  if (!mongoose.isObjectIdOrHexString(id)) {
+    return response.status(400).json({ message: "Invalid student ID." });
+  }
+
+  if (
+    !studentData ||
+    typeof studentData !== "object" ||
+    Array.isArray(studentData) ||
+    !["name", "email", "course"].every(
+      (field) => typeof studentData[field] === "string" && studentData[field].trim(),
+    )
+  ) {
+    return response.status(400).json({
+      message: "Name, email, and course are required.",
+    });
+  }
+
+  try {
+    const student = await updateStudentRecord(id, studentData);
+
+    if (!student) {
+      return response.status(404).json({ message: "Student not found." });
+    }
+
+    return response.json(student);
+  } catch (error) {
+    if (error instanceof Error && error.name === "ValidationError") {
+      return response.status(400).json({ message: error.message });
+    }
+
+    console.error("Student update failed:", error);
+    return response.status(500).json({ message: "Unable to update student." });
   }
 }
