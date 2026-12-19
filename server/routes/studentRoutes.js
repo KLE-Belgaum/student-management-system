@@ -6,9 +6,11 @@ import {
   getStudents,
   updateStudent,
 } from "../controllers/studentController.js";
+import { requireAuth } from "../middleware/authMiddleware.js";
 
 const router = Router();
 
+router.use(requireAuth);
 router.post("/", createStudent);
 router.get("/", getStudents);
 router.get("/:id", getStudentById);
