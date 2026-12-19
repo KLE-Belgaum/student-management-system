@@ -70,7 +70,13 @@ function StudentForm({ initialStudent, isDisabled, isSubmitting, onCancel, onSub
         required
       />
 
-      <button type="submit" disabled={isSubmitting || isDisabled}>
+      <button
+        className={`student-form-action ${
+          initialStudent ? "student-form-action--edit" : "student-form-action--add"
+        }`}
+        type="submit"
+        disabled={isSubmitting || isDisabled}
+      >
         {isSubmitting ? "Saving..." : initialStudent ? "Save changes" : "Add student"}
       </button>
       {initialStudent && (

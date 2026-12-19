@@ -28,6 +28,9 @@ In a second terminal:
 cd server
 npm install
 $env:MONGODB_URI = "your_mongodb_connection_string"
+$env:JWT_SECRET = "replace_with_a_random_secret_at_least_32_bytes_long"
+$env:ADMIN_EMAIL = "admin@example.com"
+$env:ADMIN_PASSWORD = "choose_a_unique_password_of_at_least_8_characters"
 npm run dev
 ```
 
@@ -36,7 +39,43 @@ The server connects to MongoDB before listening on port 5000. Configure
 `http://localhost:5000/` for its JSON status response after the connection
 succeeds. Submit the student form to create a record. The student list loads
 automatically, and the search field filters it by name. Select Edit to update a
-student using the same form, or Delete and confirm to remove a student.
+student using the same form, or Delete and confirm to remove a student. The
+dashboard puts the student table first; Add student and Edit open a modal form.
+
+## Authentication and administration
+
+The app supports email/password registration and login. Passwords are hashed
+with bcrypt; successful registration/login returns an eight-hour JWT. The
+client keeps the token in session storage and sends it as a bearer token. Set
+`JWT_SECRET` to a private, random value of at least 32 bytes before starting
+the server. Never commit it or use the example value in production.
+
+New registrations receive the `user` role. To create the initial administrator,
+set both `ADMIN_EMAIL` and `ADMIN_PASSWORD` before starting the server. The
+server creates that account once; it does not overwrite an existing account's
+password on restart. If the configured email is already a regular account,
+startup fails rather than silently granting it administrator privileges.
+Choose an initial password of 8 to 72 bytes. After the first admin account
+exists, remove both `ADMIN_EMAIL` and `ADMIN_PASSWORD` from the runtime environment.
+
+Administrators see a **User accounts** section with roles, account creation
+dates, and last successful login times. They can set a new password for an
+account; the user's existing JWT sessions are invalidated. Passwords are never
+listed or retrievable. Registration and login are available from the app's
+sign-in screen. Authenticated users can change their own password from the
+**Account** page; the page rates the new password's strength. The learning
+explorer is available separately at `/learn`, and password settings are at
+`/account`.
+
+Authentication endpoints:
+
+- `POST /api/auth/register` with `{ "email", "password" }` creates a regular user.
+- `POST /api/auth/login` with `{ "email", "password" }` returns a JWT and user profile.
+- `GET /api/auth/me` returns the authenticated profile.
+- `PATCH /api/auth/change-password` changes the signed-in user's password and invalidates their other sessions.
+- `GET /api/admin/users` lists accounts (administrator only).
+- `PATCH /api/admin/users/:id/password` resets an account password (administrator only).
+- All `/api/students` routes require `Authorization: Bearer <token>`.
 
 ## Student API
 
@@ -56,9 +95,9 @@ in-memory test data and do not require a MongoDB connection.
 
 ## Interactive code concept explorer
 
-The **Explore code concepts** section appears below the student list. Search by
-name or select a category, choose a concept, and use the location selector or
-Previous/Next buttons to inspect its occurrences. The highlighted lines are
+Open `/learn` or select **Learn from this project** in the navigation. Search
+by name or select a category, choose a concept, and use the location selector
+or Previous/Next buttons to inspect its occurrences. The highlighted lines are
 the actual project source. Switch between the occurrence, its enclosing
 function, and the full file; the copy button copies the displayed code.
 
@@ -188,7 +227,7 @@ stages. **Implemented** means there is an existing code example;
 | 10: Express and REST | **Implemented:** Express application, routes/controllers, parameters, request bodies, methods, status codes, middleware, CORS, REST CRUD, name filtering, and error handling in [`index.js`](server/index.js#L7), [`studentRoutes`](server/routes/studentRoutes.js), and [`studentController`](server/controllers/studentController.js). **Partial:** validation covers required fields and IDs. **Not implemented:** custom middleware, pagination, and Postman/Bruno exercises. | Extend the existing API only where needed. |
 | 11: MongoDB and Mongoose | **Implemented:** documents through CRUD, schema/model, required-field validation, and a case-insensitive name query in [`studentModel`](server/models/studentModel.js) and [`studentService`](server/services/studentService.js). **Not implemented:** NoSQL and JSON/BSON explanations, query-operator lessons, projection, sorting, pagination, indexes, `explain()`, embedding vs referencing, `populate()`, and aggregation pipelines (`$match`, `$group`, `$sort`, `$lookup`). | Add minimal examples using the existing collection; introduce relationships only if justified. |
 | 12: Advanced React | **Implemented:** JSX, composition, props, callbacks, controlled inputs, `useState`, `useEffect`, `useRef`, conditional rendering, lists, and keys in [`App`](client/src/App.jsx) and [`StudentForm`](client/src/components/StudentForm.jsx). **Not implemented:** custom hooks, React Router/dynamic routes, Context API, TanStack Query/caching/mutations, lazy loading, and deliberate code splitting. | Add each missing concept only when its stage requires it. |
-| 13: Authentication | **Not implemented:** registration, login, bcrypt, JWT, authentication middleware, authorization, Student/Admin roles, protected API/React routes, secure session handling, and httpOnly cookies. [`studentRoutes`](server/routes/studentRoutes.js) currently exposes CRUD without authentication. | Add a minimal authentication flow while preserving CRUD. |
+| 13: Authentication | **Implemented:** email/password registration and login with bcrypt, eight-hour JWTs, authenticated student API routes, and `user`/`admin` roles. Admins can view account and last-login information and reset passwords, revoking existing sessions. The client stores JWTs in session storage. | Consider httpOnly-cookie sessions and additional account recovery protections before production use. |
 | 14: Security and real time | **Implemented:** CORS in [`index.js`](server/index.js#L10). **Partial:** input validation and literal search escaping in [`studentController`](server/controllers/studentController.js#L76) and [`studentService`](server/services/studentService.js#L7); environment-based configuration in [`db.js`](server/config/db.js). **Not implemented:** Helmet, rate limiting, comprehensive NoSQL-injection/XSS prevention and sanitization, Atlas security guidance, Multer uploads, Socket.IO, and a real-time count. | Assess and add the requested protections and one real-time feature. |
 | 15: Testing and deployment | **Partial:** [`studentRoutes.test.js`](server/tests/studentRoutes.test.js) uses Node's test runner and an Express server with mocked database operations; [`README`](README.md) has local setup instructions. **Not implemented:** Vitest, Supertest, React Testing Library, live-database integration tests, Docker/Compose, GitHub Actions/CI/CD, Atlas, Render, Vercel, and production/deployment configuration and documentation. | Add essential tests and deployment configuration in that stage. |
 | 16: AI integration | **Not implemented:** generative AI fundamentals, Google AI Studio, Gemini API, `@google/genai`, prompting, structured JSON, streaming, AI-specific error handling, and safe user-data handling. No AI integration exists in the current client or server dependencies. | Add a minimal backend-only AI integration when that stage begins. |
