@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Header, { appName } from "./components/Header.jsx";
 import StudentForm from "./components/StudentForm.jsx";
+import ConceptExplorer from "./learning/ConceptExplorer.jsx";
 
 const apiUrl = import.meta.env.VITE_API_URL;
 
@@ -289,6 +290,7 @@ function App() {
             )
           )}
         </section>
+        <ConceptExplorer />
       </main>
     </div>
   );

@@ -1,8 +1,8 @@
 # Student Management
 
 A beginner-friendly MERN application built incrementally. This branch contains
-Stage 7: the Stage 6 student CRUD application and a modern JavaScript learning
-guide. The examples below do not change the application or its database.
+the Stage 6 student CRUD application, the Stage 7 modern JavaScript guide, and
+an interactive explorer for learning from the application source.
 
 ## Requirements
 
@@ -53,6 +53,33 @@ Updates require non-empty name, email, and course fields.
 
 Run the API route tests with `npm test` from the server folder. The tests use
 in-memory test data and do not require a MongoDB connection.
+
+## Interactive code concept explorer
+
+The **Explore code concepts** section appears below the student list. Search by
+name or select a category, choose a concept, and use the location selector or
+Previous/Next buttons to inspect its occurrences. The highlighted lines are
+the actual project source. Switch between the occurrence, its enclosing
+function, and the full file; the copy button copies the displayed code.
+
+The index is generated with a JavaScript/JSX/TypeScript syntax parser from
+source files in `client/src` and `server`, including server tests. Hidden files
+and directories, `node_modules`, `dist`, and the explorer's `learning` folder
+are excluded. No arbitrary path can be requested from the explorer. Array-like
+method calls whose receivers cannot be verified are listed under **Needs
+verification**, not counted as confirmed array methods. Static analysis is
+conservative and does not identify every possible coding pattern.
+
+**Public source warning:** The complete contents of every indexed source file,
+including backend files and tests, are bundled into the client and readable by
+any visitor. Environment files are excluded, but secrets embedded in source
+code are not automatically detected. Review all indexed files before publishing
+and never put credentials or private data in source.
+
+During `npm run dev`, adding, changing, or deleting an indexed source file
+refreshes the index and reloads the page. A production build is a snapshot:
+run `npm run build` again after source changes. Run `npm test` in `client` to
+check index accuracy and file exclusions.
 
 ## Stage 7: Modern JavaScript
 
