@@ -1,8 +1,8 @@
 # Student Management
 
 A beginner-friendly MERN application built incrementally. This branch contains
-Stage 1 only: the Vite React client and Express server run independently. There
-is no database connection or student CRUD functionality yet.
+Stage 2: the Vite React client and Express server, MongoDB connection, and
+student model. Student CRUD functionality has not been added yet.
 
 ## Requirements
 
@@ -26,10 +26,12 @@ In a second terminal:
 ```powershell
 cd server
 npm install
+$env:MONGODB_URI = "your_mongodb_connection_string"
 npm run dev
 ```
 
-The server listens on port 5000 by default. Check `http://localhost:5000/` for
-its JSON status response. Set the `PORT` environment variable to use another
-port.
+The server connects to MongoDB before listening on port 5000. Configure
+`MONGODB_URI` in the server environment before starting it. Check
+`http://localhost:5000/` for its JSON status response after the connection
+succeeds.
 
