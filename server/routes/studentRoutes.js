@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
   createStudent,
+  deleteStudent,
   getStudentById,
   getStudents,
   updateStudent,
@@ -12,5 +13,6 @@ router.post("/", createStudent);
 router.get("/", getStudents);
 router.get("/:id", getStudentById);
 router.put("/:id", updateStudent);
+router.delete("/:id", deleteStudent);
 
 export default router;

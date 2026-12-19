@@ -6,7 +6,7 @@ const emptyStudent = {
   course: "",
 };
 
-function StudentForm({ initialStudent, isSubmitting, onCancel, onSubmit }) {
+function StudentForm({ initialStudent, isDisabled, isSubmitting, onCancel, onSubmit }) {
   const [student, setStudent] = useState(() =>
     initialStudent
       ? {
@@ -43,7 +43,7 @@ function StudentForm({ initialStudent, isSubmitting, onCancel, onSubmit }) {
         value={student.name}
         onChange={handleChange}
         autoComplete="name"
-        disabled={isSubmitting}
+        disabled={isSubmitting || isDisabled}
         required
       />
 
@@ -55,7 +55,7 @@ function StudentForm({ initialStudent, isSubmitting, onCancel, onSubmit }) {
         value={student.email}
         onChange={handleChange}
         autoComplete="email"
-        disabled={isSubmitting}
+        disabled={isSubmitting || isDisabled}
         required
       />
 
@@ -66,15 +66,20 @@ function StudentForm({ initialStudent, isSubmitting, onCancel, onSubmit }) {
         type="text"
         value={student.course}
         onChange={handleChange}
-        disabled={isSubmitting}
+        disabled={isSubmitting || isDisabled}
         required
       />
 
-      <button type="submit" disabled={isSubmitting}>
+      <button type="submit" disabled={isSubmitting || isDisabled}>
         {isSubmitting ? "Saving..." : initialStudent ? "Save changes" : "Add student"}
       </button>
       {initialStudent && (
-        <button className="cancel-button" type="button" onClick={onCancel} disabled={isSubmitting}>
+        <button
+          className="cancel-button"
+          type="button"
+          onClick={onCancel}
+          disabled={isSubmitting || isDisabled}
+        >
           Cancel edit
         </button>
       )}

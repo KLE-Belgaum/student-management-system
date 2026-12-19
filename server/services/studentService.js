@@ -24,3 +24,7 @@ export async function updateStudentRecord(id, studentData) {
     { new: true, runValidators: true },
   );
 }
+
+export async function deleteStudentRecord(id) {
+  return Student.findByIdAndDelete(id);
+}

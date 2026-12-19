@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import {
   createStudentRecord,
+  deleteStudentRecord,
   getStudentRecordById,
   getStudentRecords,
   updateStudentRecord,
@@ -103,5 +104,26 @@ export async function updateStudent(request, response) {
 
     console.error("Student update failed:", error);
     return response.status(500).json({ message: "Unable to update student." });
+  }
+}
+
+export async function deleteStudent(request, response) {
+  const { id } = request.params;
+
+  if (!mongoose.isObjectIdOrHexString(id)) {
+    return response.status(400).json({ message: "Invalid student ID." });
+  }
+
+  try {
+    const student = await deleteStudentRecord(id);
+
+    if (!student) {
+      return response.status(404).json({ message: "Student not found." });
+    }
+
+    return response.json({ message: "Student deleted successfully." });
+  } catch (error) {
+    console.error("Student deletion failed:", error);
+    return response.status(500).json({ message: "Unable to delete student." });
   }
 }

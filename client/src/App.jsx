@@ -13,6 +13,7 @@ function App() {
   const [reloadCount, setReloadCount] = useState(0);
   const [editingStudent, setEditingStudent] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
   const pendingChanges = useRef(null);
 
   useEffect(() => {
@@ -148,6 +149,50 @@ function App() {
     setEditingStudent(null);
   }
 
+  async function handleDeleteStudent(student) {
+    if (!window.confirm(`Delete ${student.name}? This cannot be undone.`)) {
+      return;
+    }
+
+    setFeedback(null);
+
+    if (!apiUrl) {
+      setFeedback({
+        type: "error",
+        message: "Set VITE_API_URL in the client environment to connect to the API.",
+      });
+      return;
+    }
+
+    setDeletingId(student._id);
+
+    try {
+      const response = await fetch(
+        `${apiUrl.replace(/\/+$/, "")}/students/${student._id}`,
+        { method: "DELETE" },
+      );
+
+      if (!response.ok) {
+        const result = await response.json();
+        throw new Error(result.message || `Request failed with status ${response.status}.`);
+      }
+
+      setStudents((currentStudents) =>
+        currentStudents.filter((current) => current._id !== student._id),
+      );
+      if (editingStudent && editingStudent._id === student._id) {
+        setEditingStudent(null);
+      }
+      setFeedback({ type: "success", message: `${student.name} was deleted successfully.` });
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "An unexpected error occurred.";
+      setFeedback({ type: "error", message: `Unable to delete student: ${message}` });
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
   const visibleStudents = students.filter((student) =>
     student.name.toLowerCase().includes(searchName.trim().toLowerCase()),
   );
@@ -172,6 +217,7 @@ function App() {
         <StudentForm
           key={editingStudent ? editingStudent._id : "new"}
           initialStudent={editingStudent}
+          isDisabled={Boolean(deletingId)}
           isSubmitting={isSaving}
           onCancel={handleCancelEdit}
           onSubmit={handleSaveStudent}
@@ -220,10 +266,19 @@ function App() {
                           <button
                             type="button"
                             onClick={() => handleEditStudent(student)}
-                            disabled={isSaving}
+                            disabled={isSaving || Boolean(deletingId)}
                             aria-label={`Edit ${student.name}`}
                           >
                             Edit
+                          </button>
+                          {" "}
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteStudent(student)}
+                            disabled={isSaving || Boolean(deletingId)}
+                            aria-label={`Delete ${student.name}`}
+                          >
+                            {deletingId === student._id ? "Deleting..." : "Delete"}
                           </button>
                         </td>
                       </tr>
