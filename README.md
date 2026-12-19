@@ -42,6 +42,23 @@ automatically, and the search field filters it by name. Select Edit to update a
 student using the same form, or Delete and confirm to remove a student. The
 dashboard puts the student table first; Add student and Edit open a modal form.
 
+## Deploy on Render
+
+The root [`render.yaml`](render.yaml) defines an API web service and a static
+client site. In Render, create a **Blueprint** from this repository and supply
+the prompted `MONGODB_URI`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` values. Render
+generates `JWT_SECRET`; the API starts with `npm start`. The client is built
+with `npm ci && npm run build` and rewrites app routes such as `/learn` and
+`/account` to `index.html`.
+
+The API URL in the Blueprint assumes the service keeps the name
+`kle-student-management-api`. If you rename it, update `VITE_API_URL` on the
+static site to `https://<your-api-service>.onrender.com/api` and redeploy the
+client. Use a persistent MongoDB deployment such as MongoDB Atlas for
+`MONGODB_URI`; configure its network access to allow connections from Render.
+After the first administrator is created, remove `ADMIN_EMAIL` and
+`ADMIN_PASSWORD` from the API environment.
+
 ## Authentication and administration
 
 The app supports email/password registration and login. Passwords are hashed
