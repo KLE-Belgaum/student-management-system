@@ -84,3 +84,71 @@ h2 {
   line-height: 1.7;
 }
 
+.student-form {
+  display: grid;
+  max-width: 520px;
+  gap: 10px;
+  margin-top: 32px;
+  padding: 28px;
+  border: 1px solid #e6eaf1;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 12px 32px rgb(23 32 51 / 5%);
+}
+
+.student-form label {
+  margin-top: 8px;
+  color: #344054;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.student-form input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  color: #172033;
+  font: inherit;
+}
+
+.student-form input:focus {
+  border-color: #5265ce;
+  outline: 3px solid rgb(82 101 206 / 14%);
+}
+
+.student-form button {
+  min-height: 46px;
+  margin-top: 18px;
+  border: 0;
+  border-radius: 8px;
+  background: #4358c9;
+  color: #ffffff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 650;
+}
+
+.student-form button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.feedback {
+  max-width: 520px;
+  margin: 24px 0 -12px;
+  padding: 12px 14px;
+  border-radius: 8px;
+}
+
+.feedback--success {
+  background: #e9f8ef;
+  color: #17663a;
+}
+
+.feedback--error {
+  background: #fff0ef;
+  color: #a52a22;
+}
+
